@@ -1,4 +1,8 @@
 ﻿
+using ClosedXML.Excel;
+using QuanLyBanHang.Data;
+using System.Data;
+
 namespace QuanLyBanHang.Forms
 {
     partial class frmHoaDon
@@ -221,7 +225,108 @@ namespace QuanLyBanHang.Forms
 
         private void btnXuat_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Title = "Xuất dữ liệu Hóa Đơn ra tập tin Excel";
+            // ClosedXML hoạt động tốt nhất với định dạng .xlsx mới
+            saveFileDialog.Filter = "Tập tin Excel|*.xlsx";
+            saveFileDialog.FileName = "HoaDon_ChiTiet_" + DateTime.Now.ToString("dd_MM_yyyy") + ".xlsx";
+
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // ========================================================
+                    // 1. CHUẨN BỊ BẢNG 1: DANH SÁCH HÓA ĐƠN
+                    // ========================================================
+                    DataTable dtHoaDon = new DataTable();
+                    dtHoaDon.Columns.AddRange(new DataColumn[] {
+                new DataColumn("ID Hóa Đơn", typeof(int)),
+                new DataColumn("ID Nhân Viên", typeof(int)),
+                new DataColumn("Tên Nhân Viên", typeof(string)),
+                new DataColumn("ID Khách Hàng", typeof(int)),
+                new DataColumn("Tên Khách Hàng", typeof(string)),
+                new DataColumn("Ngày Lập", typeof(DateTime)),
+                new DataColumn("Ghi Chú", typeof(string)),
+                new DataColumn("Tổng Tiền", typeof(double))
+            });
+
+                    // Lấy dữ liệu từ DB và map sang class DanhSachHoaDon của bạn
+                    var dsHoaDon = context.HoaDon.Select(h => new DanhSachHoaDon
+                    {
+                        ID = h.ID,
+                        NhanVienID = h.NhanVienID,
+                        HoVaTenNhanVien = h.NhanVien.HoVaTen, // Lấy tên NV từ bảng NhanVien
+                        KhachHangID = h.KhachHangID,
+                        HoVaTenKhachHang = h.KhachHang.HoVaTen, // Lấy tên KH từ bảng KhachHang
+                        NgayLap = h.NgayLap,
+                        GhiChuHoaDon = h.GhiChuHoaDon,
+                        // Tự động tính tổng tiền của hóa đơn dựa trên số lượng * đơn giá của các chi tiết
+                        TongTienHoaDon = h.HoaDon_ChiTiet.Sum(ct => (double)(ct.SoLuongBan * ct.DonGiaBan))
+                    }).ToList();
+
+                    // Đổ danh sách vừa lấy được vào DataTable
+                    foreach (var hd in dsHoaDon)
+                    {
+                        dtHoaDon.Rows.Add(hd.ID, hd.NhanVienID, hd.HoVaTenNhanVien, hd.KhachHangID, hd.HoVaTenKhachHang, hd.NgayLap, hd.GhiChuHoaDon ?? "", hd.TongTienHoaDon ?? 0);
+                    }
+
+
+                    // ========================================================
+                    // 2. CHUẨN BỊ BẢNG 2: CHI TIẾT HÓA ĐƠN
+                    // ========================================================
+                    DataTable dtChiTiet = new DataTable();
+                    dtChiTiet.Columns.AddRange(new DataColumn[] {
+                new DataColumn("ID Chi Tiết", typeof(int)),
+                new DataColumn("ID Hóa Đơn", typeof(int)),
+                new DataColumn("ID Sản Phẩm", typeof(int)),
+                new DataColumn("Tên Sản Phẩm", typeof(string)),
+                new DataColumn("Số Lượng Bán", typeof(short)),
+                new DataColumn("Đơn Giá Bán", typeof(int)),
+                new DataColumn("Thành Tiền", typeof(int))
+            });
+
+                    // Lấy dữ liệu từ DB và map sang class DanhSachHoaDon_ChiTiet
+                    var dsChiTiet = context.HoaDon_ChiTiet.Select(ct => new DanhSachHoaDon_ChiTiet
+                    {
+                        ID = ct.ID,
+                        HoaDonID = ct.HoaDonID,
+                        SanPhamID = ct.SanPhamID,
+                        TenSanPham = ct.SanPham.TenSanPham, // Lấy tên SP từ bảng SanPham
+                        SoLuongBan = ct.SoLuongBan,
+                        DonGiaBan = ct.DonGiaBan,
+                        ThanhTien = ct.SoLuongBan * ct.DonGiaBan // Tính thành tiền
+                    }).ToList();
+
+                    // Đổ danh sách vào DataTable
+                    foreach (var ct in dsChiTiet)
+                    {
+                        dtChiTiet.Rows.Add(ct.ID, ct.HoaDonID, ct.SanPhamID, ct.TenSanPham, ct.SoLuongBan, ct.DonGiaBan, ct.ThanhTien);
+                    }
+
+
+                    // ========================================================
+                    // 3. XUẤT RA EXCEL BẰNG CLOSEDXML
+                    // ========================================================
+                    using (XLWorkbook wb = new XLWorkbook())
+                    {
+                        // Thêm bảng 1 vào Sheet 1
+                        var sheet1 = wb.Worksheets.Add(dtHoaDon, "HoaDon");
+                        sheet1.Columns().AdjustToContents(); // Tự động kéo giãn độ rộng cột cho vừa với chữ
+
+                        // Thêm bảng 2 vào Sheet 2
+                        var sheet2 = wb.Worksheets.Add(dtChiTiet, "ChiTietHoaDon");
+                        sheet2.Columns().AdjustToContents();
+
+                        // Lưu file lại
+                        wb.SaveAs(saveFileDialog.FileName);
+                        MessageBox.Show("Đã xuất thành công 2 sheet ra tập tin Excel.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi xuất Excel: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         private void btnTimKiem_Click(object sender, EventArgs e)

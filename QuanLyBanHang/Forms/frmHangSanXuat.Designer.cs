@@ -30,6 +30,8 @@
         {
             groupBox2 = new GroupBox();
             dgvHangSanXuat = new DataGridView();
+            colID = new DataGridViewTextBoxColumn();
+            TenHangSanXuat = new DataGridViewTextBoxColumn();
             grpHangSanXuat = new GroupBox();
             btnThoat = new Button();
             btnLuu = new Button();
@@ -39,8 +41,8 @@
             btnThem = new Button();
             label1 = new Label();
             txtTenHang = new TextBox();
-            colID = new DataGridViewTextBoxColumn();
-            TenHangSanXuat = new DataGridViewTextBoxColumn();
+            btnXuat = new Button();
+            btnNhap = new Button();
             groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvHangSanXuat).BeginInit();
             grpHangSanXuat.SuspendLayout();
@@ -76,8 +78,24 @@
             dgvHangSanXuat.Size = new Size(869, 312);
             dgvHangSanXuat.TabIndex = 0;
             // 
+            // colID
+            // 
+            colID.DataPropertyName = "colID";
+            colID.HeaderText = "ID";
+            colID.MinimumWidth = 6;
+            colID.Name = "colID";
+            // 
+            // TenHangSanXuat
+            // 
+            TenHangSanXuat.DataPropertyName = "TenHangSanXuat";
+            TenHangSanXuat.HeaderText = "Tên hãng sản xuất";
+            TenHangSanXuat.MinimumWidth = 6;
+            TenHangSanXuat.Name = "TenHangSanXuat";
+            // 
             // grpHangSanXuat
             // 
+            grpHangSanXuat.Controls.Add(btnXuat);
+            grpHangSanXuat.Controls.Add(btnNhap);
             grpHangSanXuat.Controls.Add(btnThoat);
             grpHangSanXuat.Controls.Add(btnLuu);
             grpHangSanXuat.Controls.Add(btnHuyBo);
@@ -98,7 +116,7 @@
             // 
             // btnThoat
             // 
-            btnThoat.Location = new Point(695, 77);
+            btnThoat.Location = new Point(792, 77);
             btnThoat.Margin = new Padding(3, 4, 3, 4);
             btnThoat.Name = "btnThoat";
             btnThoat.Size = new Size(86, 31);
@@ -110,7 +128,7 @@
             // btnLuu
             // 
             btnLuu.ForeColor = Color.Lime;
-            btnLuu.Location = new Point(477, 77);
+            btnLuu.Location = new Point(574, 77);
             btnLuu.Margin = new Padding(3, 4, 3, 4);
             btnLuu.Name = "btnLuu";
             btnLuu.Size = new Size(86, 31);
@@ -122,7 +140,7 @@
             // btnHuyBo
             // 
             btnHuyBo.ForeColor = Color.FromArgb(192, 64, 0);
-            btnHuyBo.Location = new Point(582, 77);
+            btnHuyBo.Location = new Point(679, 77);
             btnHuyBo.Margin = new Padding(3, 4, 3, 4);
             btnHuyBo.Name = "btnHuyBo";
             btnHuyBo.Size = new Size(86, 31);
@@ -134,7 +152,7 @@
             // btnXoa
             // 
             btnXoa.ForeColor = Color.Red;
-            btnXoa.Location = new Point(373, 77);
+            btnXoa.Location = new Point(470, 77);
             btnXoa.Margin = new Padding(3, 4, 3, 4);
             btnXoa.Name = "btnXoa";
             btnXoa.Size = new Size(86, 31);
@@ -145,7 +163,7 @@
             // 
             // btnSua
             // 
-            btnSua.Location = new Point(263, 77);
+            btnSua.Location = new Point(360, 77);
             btnSua.Margin = new Padding(3, 4, 3, 4);
             btnSua.Name = "btnSua";
             btnSua.Size = new Size(86, 31);
@@ -156,7 +174,7 @@
             // 
             // btnThem
             // 
-            btnThem.Location = new Point(152, 77);
+            btnThem.Location = new Point(249, 77);
             btnThem.Margin = new Padding(3, 4, 3, 4);
             btnThem.Name = "btnThem";
             btnThem.Size = new Size(86, 31);
@@ -182,19 +200,25 @@
             txtTenHang.Size = new Size(471, 27);
             txtTenHang.TabIndex = 0;
             // 
-            // colID
+            // btnXuat
             // 
-            colID.DataPropertyName = "colID";
-            colID.HeaderText = "ID";
-            colID.MinimumWidth = 6;
-            colID.Name = "colID";
+            btnXuat.Location = new Point(139, 79);
+            btnXuat.Name = "btnXuat";
+            btnXuat.Size = new Size(94, 29);
+            btnXuat.TabIndex = 10;
+            btnXuat.Text = "Xuất excel";
+            btnXuat.UseVisualStyleBackColor = true;
+            btnXuat.Click += btnXuat_Click;
             // 
-            // TenHangSanXuat
+            // btnNhap
             // 
-            TenHangSanXuat.DataPropertyName = "TenHangSanXuat";
-            TenHangSanXuat.HeaderText = "Tên hãng sản xuất";
-            TenHangSanXuat.MinimumWidth = 6;
-            TenHangSanXuat.Name = "TenHangSanXuat";
+            btnNhap.Location = new Point(39, 79);
+            btnNhap.Name = "btnNhap";
+            btnNhap.Size = new Size(94, 29);
+            btnNhap.TabIndex = 9;
+            btnNhap.Text = "Nhập ";
+            btnNhap.UseVisualStyleBackColor = true;
+            btnNhap.Click += btnNhap_Click;
             // 
             // frmHangSanXuat
             // 
@@ -228,5 +252,7 @@
         private TextBox txtTenHang;
         private DataGridViewTextBoxColumn colID;
         private DataGridViewTextBoxColumn TenHangSanXuat;
+        private Button btnXuat;
+        private Button btnNhap;
     }
 }
