@@ -25,6 +25,8 @@ namespace QuanLyBanHang.Forms
         frmNhanVien nhanVien = null;
         frmHoaDon hoaDon = null;
         frmDangNhap dangNhap = null;
+        // Thêm dòng này vào cùng chỗ với các biến loaiSanPham, sanPham...
+        Reports.frmThongKeSanPham thongKeSanPham = null;
         string hoVaTenNhanVien = ""; // Lấy tên người dùng hiển thị vào thanh Status.
 
         private void mnuLoaiSanPham_Click(object sender, EventArgs e)
@@ -237,6 +239,23 @@ namespace QuanLyBanHang.Forms
                 child.Close();
             }
             ChuaDangNhap();
+        }
+
+        private void mnuThongKeSanPham_Click(object sender, EventArgs e)
+        {
+            // Kiểm tra nếu form chưa tạo hoặc đã bị đóng (Disposed)
+            if (thongKeSanPham == null || thongKeSanPham.IsDisposed)
+            {
+                // Khởi tạo form mới từ namespace Reports
+                thongKeSanPham = new Reports.frmThongKeSanPham();
+                thongKeSanPham.MdiParent = this; // Đặt làm form con của frmMain
+                thongKeSanPham.Show();
+            }
+            else
+            {
+                // Nếu form đang mở thì chỉ cần đưa nó lên trên cùng
+                thongKeSanPham.Activate();
+            }
         }
     }
 }
